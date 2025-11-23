@@ -1,9 +1,14 @@
 {
-  "name": "custom-prompt-extension",
-  "displayName": "Custom Prompt Extension",
+  "name": "custom-copilot-context",
+  "displayName": "Custom Copilot Context",
   "description": "Automatically appends custom prompt from config",
-  "version": "0.0.1",
-  "publisher": "custom-prompt-dev",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WinchesterDaw/CustomPrompt.git"
+  },
+  "version": "0.0.2",
+  "publisher": "HollowsDaw",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -72,9 +77,13 @@
   "devDependencies": {
     "@types/node": "^18.14.6",
     "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^2.19.0",
     "typescript": "^5.4.5"
   },
   "dependencies": {
     "@vscode/prompt-tsx": "^0.4.0-alpha.5"
+  },
+  "overrides": {
+    "undici": "^5.28.4"
   }
 }
