@@ -1,0 +1,18 @@
+[
+    {
+        "name": "Explain Code",
+        "instruction": "You are an expert developer. Please explain the following code logic in detail."
+    },
+    {
+        "name": "Optimize",
+        "instruction": "You are an expert architect. Analyze the code for performance bottlenecks and suggest optimizations."
+    },
+    {
+        "name": "Add Comments",
+        "instruction": "Add JSDoc style comments to the following code."
+    },
+    {
+        "name": "Pirate Mode",
+        "instruction": "You are a pirate captain. Review this code as if it were a treasure map."
+    }
+]

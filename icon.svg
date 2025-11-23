@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Background: Dark rounded square, typical for VS Code extension icons -->
+  <rect width="128" height="128" rx="32" fill="#1E1E1E"/>
+  
+  <!-- Collar Strap: VS Code Blue, minimalist arc -->
+  <!-- Centered horizontally, slightly raised vertically -->
+  <path d="M 36 74 A 36 36 0 1 1 92 74" fill="none" stroke="#007ACC" stroke-width="14" stroke-linecap="round" />
+  
+  <!-- Tag: Gold/Yellow circle, high contrast -->
+  <circle cx="64" cy="86" r="14" fill="#FFD700" />
+  
+  <!-- Tag Detail: Minimalist center hole/accent -->
+  <circle cx="64" cy="86" r="5" fill="#1E1E1E" opacity="0.4"/>
+</svg>
