@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 
 export class ContextAnalyzer {
     
@@ -43,22 +44,28 @@ export class ContextAnalyzer {
             // Check for Shell Integration
             const shellIntegration = (activeTerminal as any).shellIntegration;
             if (!shellIntegration) {
-                return "Shell Integration is not active in the current terminal. Please ensure Shell Integration is enabled in VS Code settings.";
+                return "Shell Integration is not active in the current terminal. Please ensure Shell Integration is enabled in VS Code settings and the terminal has finished initializing.";
             }
 
             // Determine command based on shell type
-            // This is a heuristic.
             const terminalName = activeTerminal.name.toLowerCase();
             let historyCommand = "";
+            let tempFile = "";
+            let doneFile = ""; // Signal file
+            let useTempFile = false;
 
             if (terminalName.includes("powershell") || terminalName.includes("pwsh")) {
-                // PowerShell
-                historyCommand = "Get-History | Select-Object -ExpandProperty CommandLine -Last 20";
+                // PowerShell: Use temp file to ensure capture
+                const timestamp = Date.now();
+                tempFile = path.join(os.tmpdir(), `vscode_prompt_hist_${timestamp}.txt`);
+                doneFile = path.join(os.tmpdir(), `vscode_prompt_done_${timestamp}.txt`);
+                
+                // Use 'Out-File' with 'UTF8' encoding. 
+                // Create a done file when finished.
+                historyCommand = `Get-History | Select-Object -ExpandProperty CommandLine -Last 20 | Out-File -FilePath '${tempFile}' -Encoding UTF8; "DONE" | Out-File -FilePath '${doneFile}' -Encoding UTF8`;
+                useTempFile = true;
             } else if (terminalName.includes("bash") || terminalName.includes("zsh")) {
                 // Unix shells
-                // 'history' command might not work in non-interactive execution, but let's try.
-                // Alternatively, we can try to read the history file, but that's complex.
-                // Let's try a simple echo for now to test connectivity, or just 'history'.
                 historyCommand = "history 20"; 
             } else if (terminalName.includes("cmd")) {
                 // CMD
@@ -71,28 +78,61 @@ export class ContextAnalyzer {
             // Execute the command
             const execution = shellIntegration.executeCommand(historyCommand);
             
-            // Read output with size limit and timeout mechanism (simulated by breaking loop)
             let output = "";
-            const stream = execution.read();
-            
-            // We use a simple counter to prevent infinite loops if stream doesn't close
-            let chunks = 0;
-            const maxChunks = 100; 
 
-            for await (const data of stream) {
-                output += data;
-                chunks++;
-                // Limit size to ~5KB to prevent token overflow
-                if (output.length > 5000 || chunks > maxChunks) {
-                    output += "\n... (History truncated)";
-                    break;
+            if (useTempFile) {
+                // Polling for doneFile
+                let attempts = 0;
+                const maxAttempts = 20; // 20 * 250ms = 5 seconds
+                while (attempts < maxAttempts) {
+                    if (fs.existsSync(doneFile)) {
+                        break;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                    attempts++;
+                }
+
+                // Read temp file
+                if (fs.existsSync(tempFile)) {
+                    try {
+                        output = fs.readFileSync(tempFile, 'utf-8');
+                        // Remove BOM if present (0xFEFF)
+                        if (output.charCodeAt(0) === 0xFEFF) {
+                            output = output.slice(1);
+                        }
+                    } catch (err) {
+                        console.error(`[CustomPrompt] Error reading temp file: ${err}`);
+                        output = `Error reading history file: ${err}`;
+                    } finally {
+                        try { fs.unlinkSync(tempFile); } catch (e) { /* ignore */ }
+                        try { fs.unlinkSync(doneFile); } catch (e) { /* ignore */ }
+                    }
+                } else {
+                    output = "Failed to capture history (temp file missing).";
+                    // Cleanup done file if it exists (though it shouldn't if we timed out, but maybe it appeared late)
+                    try { if (fs.existsSync(doneFile)) fs.unlinkSync(doneFile); } catch (e) { /* ignore */ }
+                }
+
+            } else {
+                // Standard stream reading for other shells
+                const stream = execution.read();
+                let chunks = 0;
+                const maxChunks = 100; 
+
+                for await (const data of stream) {
+                    output += data;
+                    chunks++;
+                    if (output.length > 5000 || chunks > maxChunks) {
+                        output += "\n... (History truncated)";
+                        break;
+                    }
                 }
             }
 
             return output.trim() || "No history output captured.";
 
         } catch (e) {
-            console.error("Error fetching terminal history:", e);
+            console.error("[CustomPrompt] Error fetching terminal history:", e);
             return `(Unable to fetch history: ${e})`;
         }
     }

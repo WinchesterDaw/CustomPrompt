@@ -47,6 +47,11 @@
         "command": "customPrompt.generateContext",
         "title": "Custom Prompt: Auto-Generate Context",
         "category": "Custom Prompt"
+      },
+      {
+        "command": "customPrompt.savePreset",
+        "title": "Custom Prompt: Save Generated Preset",
+        "category": "Custom Prompt"
       }
     ],
     "menus": {
