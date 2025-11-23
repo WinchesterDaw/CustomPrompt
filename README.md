@@ -1,4 +1,4 @@
-# Custom Prompt Extension
+# Custom-Copilot-Context Extension
 
 This extension allows you to define custom system prompts and use them in GitHub Copilot Chat.
 
@@ -23,7 +23,7 @@ This extension allows you to define custom system prompts and use them in GitHub
        }
    ]
    ```
-2. Go to Settings (`Ctrl+,`) and search for `Custom Prompt`.
+2. Go to Settings (`Ctrl+,`) and search for `Custom-Copilot-Context`.
 3. Set `Instruction File` to the absolute path of your `prompts.json`.
 
 ## Usage
